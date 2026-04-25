@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>yutong bti | 形态演化测试</title>
+    <style>
+        :root {
+            --primary-color: #d4a373;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #fefae0;
+        }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #app {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 480px;
+            padding: 40px 30px;
+            border-radius: 30px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+            text-align: center;
+            transition: 0.5s;
+        }
+
+        /* 形象展示区 */
+        .character-display {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 25px;
+            background: #2a2a2a;
+            border-radius: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            border: 2px solid rgba(212, 163, 115, 0.3);
+            transition: 0.5s;
+        }
+
+        h1 { font-size: 1.6rem; margin: 0; color: var(--primary-color); letter-spacing: 3px; }
+        .tagline { font-size: 0.8rem; color: #666; margin-bottom: 30px; }
+
+        /* 答题区 */
+        .question { font-size: 1.1rem; line-height: 1.6; margin-bottom: 25px; min-height: 4em; }
+        .options { display: grid; gap: 12px; }
+        .option-btn {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--text-color);
+            padding: 16px;
+            border-radius: 15px;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+        .option-btn:hover {
+            background: var(--primary-color);
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        /* 结果展示 */
+        #result-ui { display: none; text-align: left; animation: fadeIn 0.8s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .result-title { font-size: 1.5rem; margin-bottom: 10px; color: var(--primary-color); }
+        .result-desc { font-size: 0.95rem; line-height: 1.8; color: #aaa; margin-bottom: 20px; }
+        .result-quote { font-style: italic; color: #888; border-left: 2px solid var(--primary-color); padding-left: 15px; }
+        .restart { margin-top: 30px; background: none; border: 1px solid #444; color: #888; width: 100%; padding: 12px; border-radius: 10px; cursor: pointer; }
+        .restart:hover { border-color: var(--primary-color); color: var(--primary-color); }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- 动态形象区域 -->
+    <div class="character-display" id="avatar-container">
+        <!-- 默认展示的小人图形 -->
+        <svg id="avatar-svg" width="120" height="120" viewBox="0 0 100 100"></svg>
+    </div>
+
+    <h1>yutong bti</h1>
+    <p class="tagline">🌿 YOUR SOUL EVOLUTION PHASE</p >
+
+    <div id="quiz-ui">
+        <div class="question" id="q-text">点击下方按钮，开始探索 yutong 的 10 种形态。</div>
+        <div class="options" id="options">
+            <button class="option-btn" onclick="startQuiz()" style="text-align: center;">开始测试</button>
+        </div>
+    </div>
+
+    <div id="result-ui">
+        <div class="result-title" id="res-title"></div>
+        <div class="result-desc" id="res-desc"></div>
+        <div class="result-quote" id="res-quote"></div>
+        <button class="restart" onclick="location.reload()">重新测试</button>
+    </div>
+</div>
+
+<script>
+    // 定义小人生成器
+    function drawAvatar(type) {
+        const svg = document.getElementById('avatar-svg');
+        const colors = {
+            hair: "#6F4E37",
+            skin: "#FFDBAC",
+            bg: {
+                start: "#2a2a2a",
+                A: "#e9f5db", // 绿色系
+                B: "#caf0f8", // 蓝色系
+                C: "#f2e9e4", // 灰粉系
+                AC: "#fee440", // 黄色系
+                BC: "#adb5bd", // 灰色系
+                ALL: "#ffddd2"  // 橙色系
+            }
+        };
+
+        // 基础结构：头发和脸
+        let content = `
+            <defs><clipPath id="circle"><circle cx="50" cy="50" r="45"/></clipPath></defs>
+            <circle cx="50" cy="50" r="48" fill="${colors.bg[type] || colors.bg.start}" opacity="0.2"/>
+            <!-- 头发后部 -->
+            <path d="M20,55 Q20,25 50,25 Q80,25 80,55 L80,85 L20,85 Z" fill="${colors.hair}" />
+            <!-- 脸 -->
+            <circle cx="50" cy="60" r="22" fill="${colors.skin}" />
+            <!-- 中分发 -->
+            <path d="M28,52 Q28,30 50,30" fill="none" stroke="${colors.hair}" stroke-width="10" stroke-linecap="round" />
+            <path d="M72,52 Q72,30 50,30" fill="none" stroke="${colors.hair}" stroke-width="10" stroke-linecap="round" />
+            <!-- 眼镜 -->
+            <rect x="34" y="58" width="12" height="8" rx="2" stroke="#000" fill="none" stroke-width="1.5"/>
+            <rect x="54" y="58" width="12" height="8" rx="2" stroke="#000" fill="none" stroke-width="1.5"/>
+            <path d="M46,62 L54,62" stroke="#000" stroke-width="1.5"/>
+        `;
+
+        // 根据类型添加特定元素
+        if(type === 'A') { // 理想主义：头顶长草，眼睛亮
+            content += `
+                <path d="M50,30 Q50,15 55,10 M50,20 Q50,15 45,12" stroke="#7fb069" stroke-width="2" fill="none"/>
+                <circle cx="40" cy="62" r="1.5" fill="#000" /> <circle cx="60" cy="62" r="1.5" fill="#000" />
+                <path d="M46,72 Q50,75 54,72" stroke="#ff8a8a" fill="none" />
+            `;
+        } else if(type === 'B') { // 现实冷静：手拿咖啡，无表情
+            content += `
+                <rect x="65" y="70" width="15" height="18" rx="2" fill="#fff"/> 
+                <path d="M68,70 L77,70" stroke="#ccc" stroke-width="2"/>
+                <line x1="38" y1="62" x2="42" y2="62" stroke="#000" stroke-width="2"/>
+                <line x1="58" y1="62" x2="62" y2="62" stroke="#000" stroke-width="2"/>
+                <path d="M47,73 L53,73" stroke="#999" fill="none" />
+            `;
+        } else if(type === 'C') { // 混搭矛盾：漩涡眼，犹豫
+            content += `
+                <circle cx="40" cy="62" r="2.5" stroke="#000" fill="none" stroke-width="1" />
+                <circle cx="60" cy="62" r="2.5" stroke="#000" fill="none" stroke-width="1" />
+                <path d="M45,74 Q50,70 55,74" stroke="#000" fill="none" />
+                <path d="M15,15 Q30,5 50,15 T85,15" stroke="#d4a373" fill="none" opacity="0.3"/>
+            `;
+        } else if(type === 'AC') { // 矛盾混合体：闪电符号
+            content += `
+                <path d="M85,30 L75,45 L85,45 L75,60" stroke="#fee440" stroke-width="3" fill="none" />
+                <circle cx="40" cy="62" r="2" fill="#000" /> <path d="M58,62 Q62,58 66,62" fill="none" stroke="#000"/>
+            `;
+        } else if(type === 'BC') { // 理性矛盾者：钢笔/书本感
+            content += `
+                <rect x="35" y="75" width="30" height="15" fill="#555" rx="2"/>
+                <text x="40" y="86" font-size="8" fill="#fff">LOGIC</text>
+                <circle cx="40" cy="62" r="1.5" fill="#000" /> <circle cx="60" cy="62" r="1.5" fill="#000" />
+            `;
+        } else { // 全貌形态：多色装饰
+            content += `
+                <circle cx="50" cy="30" r="15" fill="none" stroke="orange" stroke-width="2" stroke-dasharray="4,2" opacity="0.5"/>
+                <circle cx="40" cy="62" r="1.5" fill="#000" /> <circle cx="60" cy="62" r="1.5" fill="#000" />
+                <path d="M45,73 Q50,78 55,73" stroke="red" fill="none" stroke-width="1"/>
+            `;
+        }
+        
+        svg.innerHTML = content;
+    }
+
+    // 默认画个初始状态
+    drawAvatar('start');
+
+    const questions = [
+        { q: "1. 翻到你以前的日记或便签，里面最常出现的是？", a: ["“我要成为不一样的人，做有意义的事。”", "“今天完成了几件事，明天继续。”", "“好矛盾，一边想冲一边想逃。”"], v: ["A", "B", "C"] },
+        { q: "2. 你突然去剪短发或染夸张发色，心里更接近？", a: ["这是新阶段的仪式，我要改变了。", "换个好打理的样子，没想太多。", "一半冲动一半怕，剪完对着镜子看了很久。"], v: ["A", "B", "C"] },
+        { q: "3. 有一段时间你单曲循环同一首歌，因为？", a: ["歌词像在替我说话，理想或遗憾都在里面。", "旋律能帮我屏蔽杂音，专心做事。", "开心时听更开心，难过时听更难过，就是离不开。"], v: ["A", "B", "C"] },
+        { q: "4. 朋友说你“最近好像很开心”，你内心真实反应是？", a: ["“是的，因为看到希望了。”", "“还行吧，该开心就开心，但问题还在。”", "“其实有点丧，但不想扫兴，就演开心。”"], v: ["A", "B", "C"] },
+        { q: "5. 那件“一直想做但还没做”的事，最大的阻碍是？", a: ["怕做出来没有想象中那么有意义。", "时间、钱、精力没准备好。", "一边觉得必须做，一边又觉得算了，来回拉扯。"], v: ["A", "B", "C"] },
+        { q: "6. 你独处时最常做的（刷手机或看剧），但此刻你的状态更像？", a: ["看到别人的精彩会更焦虑。", "只想无脑放松，不想动脑子。", "一边刷一边自责“为什么不干点正事”。"], v: ["A", "B", "C"] },
+        { q: "7. 你最不想被人看出来的其实是（需要肯定但装作无所谓）？", a: ["发朋友圈后总偷偷看有几个赞。", "被批评时表面说“没事”，心里难受很久。", "明明很努力了，却假装“随便做的”。"], v: ["A", "B", "C"] },
+        { q: "8. 如果把现在的你比作交通工具（岔路口停车看导航），你更想？", a: ["有人帮你指一条明确的路。", "自己慢慢研究地图，不怕花时间。", "干脆熄火坐一会儿，先不想去哪。"], v: ["A", "B", "C"] },
+        { q: "9. 你在人群中的表现更像？", a: ["主动照顾气氛，但结束后觉得很累。", "安静待着，偶尔说一句关键的话。", "看情况切换，有时社牛有时社恐。"], v: ["A", "B", "C"] },
+        { q: "10. 对于“yutong”这个名字，你希望这个测试最后说？", a: ["你一定可以成为想成为的人。", "你已经做得很好了，不用太完美。", "矛盾不是缺点，是你的特点。"], v: ["A", "B", "C"] }
+    ];
+
+    let currentQ = 0;
+    let scores = { A: 0, B: 0, C: 0 };
+
+    function startQuiz() {
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentQ];
+        document.getElementById('q-text').innerText = q.q;
+        const optDiv = document.getElementById('options');
+        optDiv.innerHTML = '';
+        q.a.forEach((text, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = text;
+            btn.onclick = () => select(q.v[i]);
+            optDiv.appendChild(btn);
+        });
+    }
+
+    function select(val) {
+        scores[val]++;
+        currentQ++;
+        if (currentQ < questions.length) {
+            showQuestion();
+        } else {
+            calcResult();
+        }
+    }
+
+    function calcResult() {
+        document.getElementById('quiz-ui').style.display = 'none';
+        document.getElementById('result-ui').style.display = 'block';
+        
+        const { A, B, C } = scores;
+        let title = "", desc = "", quote = "", type = "";
+
+        if (A > B && A > C) {
+            title = "🌱 理想主义 yutong";
+            desc = "你心里还住着那个写日记、相信“我会不同”的女孩。你容易被打动，也容易失望，但从没真的放弃过那件想做的事。现在的你正在转变期。";
+            quote = "给你的话：允许自己慢一点，理想不会跑。";
+            type = "A";
+        } else if (B > A && B > C) {
+            title = "🧊 现实冷静 yutong";
+            desc = "你已经学会了算账、取舍和照顾自己。剪短发不是为了好看，是为了方便。但你心里那件未做的事，其实还留着温度。";
+            quote = "给你的话：理性是你的铠甲，偶尔脱下来晒晒太阳。";
+            type = "B";
+        } else if (C > A && C > B) {
+            title = "🌀 混搭矛盾 yutong";
+            desc = "你是最让朋友觉得“看不透”的那个。对外乐观营业，对内悄悄丧；想改变又怕，想放弃又不甘。这不是软弱。";
+            quote = "给你的话：矛盾是聪明的开始，你不需要立刻选一边。";
+            type = "C";
+        } else if (A === C && B < A) {
+            title = "⚡ 矛盾混合体·yutong";
+            desc = "理想和现实在你身上打架，打出了一种很迷人的混乱。你会一边写理想清单，一边做现实计划。";
+            quote = "给你的话：不用解决矛盾，用它来创作。";
+            type = "AC";
+        } else if (B === C && A < B) {
+            title = "📐 理性的矛盾者·yutong";
+            desc = "你习惯用理性分析一切，但心里其实翻江倒海。你看起来冷静，却在深夜里反复思考。";
+            quote = "给你的话：偶尔把感性放出来透透气，不会失控的。";
+            type = "BC";
+        } else {
+            title = "🌈 全貌·正在转变的 yutong";
+            desc = "你不是单一形态，你是所有 yutong 的同时存在。你在亲自写新的题目。";
+            quote = "给你的话：恭喜你，这是最好的位置。";
+            type = "ALL";
+        }
+
+        document.getElementById('res-title').innerText = title;
+        document.getElementById('res-desc').innerText = desc;
+        document.getElementById('res-quote').innerText = quote;
+        drawAvatar(type); // 根据结果更新小人
+    }
+</script>
+
+</body>
+</html>
